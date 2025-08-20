@@ -1,0 +1,119 @@
+import React, { useState } from "react";
+
+export default function Policies() {
+  const [city, setCity] = useState("");
+  const [age, setAge] = useState("");
+  const [policies, setPolicies] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const OPENAI_API_KEY = '#';
+
+  const fetchPolicies = async () => {
+    if (!city || !age) {
+      setError("Please enter both city and age.");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    setPolicies([]);
+
+    try {
+      const prompt = `Give government schemes and insurance policies for city "${city}" and age ${age} in JSON format like [{"name":"...","eligibility":"...","benefits":"...","official_link":"..."}]`;
+
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error?.message || "Failed to fetch policies");
+      }
+
+      let textOutput = data.choices?.[0]?.message?.content || "";
+
+      let parsed;
+      try {
+        parsed = JSON.parse(textOutput);
+      } catch {
+        const match = textOutput.match(/\[.*\]/s);
+        if (match) {
+          parsed = JSON.parse(match[0]);
+        } else {
+          throw new Error("Invalid JSON format from AI");
+        }
+      }
+
+      setPolicies(parsed);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-3xl font-bold text-center mb-6">📜 Government Policies & Insurance</h1>
+
+      <div className="bg-white p-4 rounded-xl shadow-md max-w-lg mx-auto flex gap-4 flex-wrap justify-center">
+        <input
+          type="text"
+          placeholder="Enter City"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          className="border p-2 rounded-md flex-1"
+        />
+        <input
+          type="number"
+          placeholder="Enter Age"
+          value={age}
+          onChange={(e) => setAge(e.target.value)}
+          className="border p-2 rounded-md w-24"
+        />
+        <button
+          onClick={fetchPolicies}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+        >
+          Search
+        </button>
+      </div>
+
+      {loading && <p className="text-center mt-6 text-gray-600">Fetching policies...</p>}
+      {error && <p className="text-center mt-6 text-red-500">{error}</p>}
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {policies.map((policy, index) => (
+          <div key={index} className="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition">
+            <h2 className="text-xl font-bold mb-2">{policy.name}</h2>
+            <p className="text-sm text-gray-600"><strong>Eligibility:</strong> {policy.eligibility}</p>
+            <p className="text-sm text-gray-600 mt-1"><strong>Benefits:</strong> {policy.benefits}</p>
+            <a
+              href={policy.official_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block mt-3 text-blue-600 hover:underline"
+            >
+              View Official Link →
+            </a>
+          </div>
+        ))}
+      </div>
+
+      {!loading && !error && policies.length === 0 && (
+        <p className="text-center mt-6 text-gray-500">No policies found. Try entering city and age.</p>
+      )}
+    </div>
+  );
+}
