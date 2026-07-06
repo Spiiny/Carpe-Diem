@@ -7,7 +7,7 @@ export default function Policies() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const OPENAI_API_KEY = '#';
+  const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 
   const fetchPolicies = async () => {
     if (!city || !age) {

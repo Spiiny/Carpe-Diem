@@ -5,7 +5,6 @@ import * as pdfjsLib from "pdfjs-dist";
 import { motion } from "framer-motion";
 import { Upload, PlusCircle, TrendingUp, PieChart as PieIcon, FileText, RefreshCcw } from "lucide-react";
 
-// PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
   import.meta.url

@@ -67,7 +67,7 @@ export default function Saving() {
   const handleAddSaving = () => {
     if (!newName.trim()) return;
     const newKey = newName.toLowerCase();
-    if (funds[newKey]) return; // avoid duplicates
+    if (funds[newKey]) return; 
 
     const updatedFunds = { ...funds, [newKey]: 0 };
     setFunds(updatedFunds);
